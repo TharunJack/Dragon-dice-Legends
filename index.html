@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dragon Dice Legends – 1v1 Mode</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- GTA-style font (Pricedown from CDNFonts) -->
+  <link href="https://fonts.cdnfonts.com/css/pricedown" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    /* Fiery, dark backdrop */
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background:
+        radial-gradient(circle at top, rgba(255, 140, 0, 0.55), transparent 55%),
+        radial-gradient(circle at bottom, rgba(244, 67, 54, 0.4), transparent 60%),
+        radial-gradient(circle at 20% 80%, rgba(255, 215, 64, 0.23), transparent 55%),
+        radial-gradient(circle at 80% 20%, rgba(255, 87, 34, 0.3), transparent 55%),
+        #060208;
+      background-attachment: fixed;
+      color: #f5f5f5;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -40%;
+      background:
+        conic-gradient(from 200deg,
+          rgba(255, 111, 0, 0.28),
+          rgba(244, 67, 54, 0.18),
+          transparent,
+          rgba(255, 215, 64, 0.2),
+          transparent,
+          rgba(244, 81, 30, 0.26),
+          transparent);
+      mix-blend-mode: screen;
+      filter: blur(40px);
+      opacity: 0.9;
+      animation: flamePulse 7s ease-in-out infinite alternate;
+      z-index: 0;
+    }
+
+    @keyframes flamePulse {
+      0%   { transform: scale(1) translateY(0);    opacity: 0.7; }
+      50%  { transform: scale(1.05) translateY(-8px); opacity: 0.95; }
+      100% { transform: scale(1.1) translateY(-16px); opacity: 0.8; }
+    }
+
+    .game-container {
+      width: 95%;
+      max-width: 1050px;
+      background: linear-gradient(
+        135deg,
+        rgba(13, 17, 30, 0.96),
+        rgba(38, 16, 32, 0.96)
+      );
+      border-radius: 24px;
+      padding: 22px 18px 26px;
+      box-shadow:
+        0 20px 40px rgba(0, 0, 0, 0.8),
+        0 0 25px rgba(255, 87, 34, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    header h1 {
+      font-family: 'Pricedown Bl', 'Pricedown', system-ui, sans-serif;
+      font-size: 2.6rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #ffcc33;
+      text-shadow:
+        2px 2px 0 #000,
+        -2px 2px 0 #000,
+        2px -2px 0 #000,
+        -2px -2px 0 #000;
+    }
+
+    header h1 span {
+      color: #ffffff;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      opacity: 0.8;
+      margin-top: 4px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .stat-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-pill span.label {
+      opacity: 0.7;
+    }
+
+    .stat-pill span.value {
+      font-weight: 600;
+    }
+
+    .timer-value {
+      font-size: 1.1rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Left side: hero + dragon */
+    .left-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .heroes-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .hero-card {
+      background: radial-gradient(circle at top, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.3));
+      border-radius: 16px;
+      padding: 10px 10px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.85rem;
+      position: relative;
+    }
+
+    .hero-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .hero-name {
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+    }
+
+    .hero-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 0.7rem;
+      opacity: 0.9;
+    }
+
+    .hero-stats {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 4px;
+      opacity: 0.9;
+    }
+
+    .dragons-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .dragon-card {
+      background: radial-gradient(circle at top, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.3));
+      border-radius: 16px;
+      padding: 10px 10px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+    }
+
+    .dragon-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      font-size: 0.85rem;
+    }
+
+    .dragon-title {
+      font-weight: 600;
+    }
+
+    .dragon-emoji {
+      font-size: 1.6rem;
+      filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.7));
+    }
+
+    .health-bar-wrapper {
+      margin-top: 4px;
+    }
+
+    .health-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      margin-bottom: 4px;
+      opacity: 0.8;
+    }
+
+    .health-bar {
+      width: 100%;
+      height: 10px;
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 0, 0, 0.8);
+    }
+
+    .health-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #e53935, #ffb300);
+      transition: width 0.25s ease-out;
+    }
+
+    .dragon-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      font-size: 0.75rem;
+      opacity: 0.9;
+    }
+
+    .dragon-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4caf50;
+      box-shadow: 0 0 5px #4caf50;
+      display: inline-block;
+      margin-right: 5px;
+    }
+
+    /* Right side: dice + controls + log */
+    .right-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dice-card {
+      background: radial-gradient(circle at top, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.4));
+      border-radius: 18px;
+      padding: 14px 12px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dice-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .dice-visual {
+      display: flex;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .dice {
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      background: #fefefe;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 8px;
+      gap: 4px;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+      position: relative;
+    }
+
+    .pip {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #111;
+      opacity: 0.95;
+      justify-self: center;
+      align-self: center;
+    }
+
+    .pip.hidden {
+      visibility: hidden;
+    }
+
+    .dice-value-label {
+      text-align: center;
+      margin-top: 6px;
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    .controls {
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      transition: transform 0.08s ease-out, box-shadow 0.08s ease-out, opacity 0.1s ease-out, background 0.1s ease-out;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #ffb300, #ff6f00);
+      color: #1b1305;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
+      flex: 1;
+    }
+
+    button.secondary {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #f5f5f5;
+      flex-basis: 110px;
+    }
+
+    button:active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .hint-text {
+      font-size: 0.78rem;
+      opacity: 0.75;
+      text-align: center;
+    }
+
+    .current-player-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      font-size: 0.8rem;
+      align-self: center;
+      margin-top: 2px;
+    }
+
+    .log-card {
+      background: rgba(0, 0, 0, 0.45);
+      border-radius: 14px;
+      padding: 8px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      max-height: 160px;
+      overflow-y: auto;
+      font-size: 0.8rem;
+    }
+
+    .log-entry {
+      margin-bottom: 3px;
+      line-height: 1.3;
+    }
+
+    .log-entry span.time {
+      opacity: 0.6;
+      font-size: 0.72rem;
+      margin-right: 4px;
+    }
+
+    .log-entry span.text {
+      opacity: 0.95;
+    }
+
+    .log-entry span.text.crit {
+      color: #ffeb3b;
+      font-weight: 600;
+    }
+
+    .log-entry span.text.miss {
+      color: #ef9a9a;
+      font-style: italic;
+    }
+
+    .log-card::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .log-card::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+    }
+
+    /* Name setup overlay */
+    .name-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 10;
+    }
+
+    .name-card {
+      background: rgba(15, 23, 42, 0.96);
+      border-radius: 18px;
+      padding: 18px 18px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      max-width: 360px;
+      width: 100%;
+      box-shadow: 0 16px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .name-card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .name-card p {
+      font-size: 0.8rem;
+      opacity: 0.8;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .name-card label {
+      display: block;
+      font-size: 0.8rem;
+      margin-bottom: 4px;
+      opacity: 0.85;
+    }
+
+    .name-card input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.8);
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+      font-size: 0.9rem;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .name-card input:focus {
+      border-color: #facc15;
+      box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.3);
+    }
+
+    .name-card button {
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    .name-small {
+      font-size: 0.75rem;
+      text-align: center;
+      opacity: 0.7;
+      margin-top: 6px;
+    }
+
+    /* Mission overlay (GTA style) */
+    .mission-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      z-index: 999;
+      animation: fadeInOverlay 0.6s ease-out forwards;
+    }
+
+    .mission-text {
+      font-family: 'Pricedown Bl', 'Pricedown', system-ui, sans-serif;
+      font-size: 3rem;
+      color: #ffcc00;
+      text-shadow:
+        2px 2px 0 #000,
+        -2px 2px 0 #000,
+        2px -2px 0 #000,
+        -2px -2px 0 #000;
+      letter-spacing: 2px;
+      animation: scalePop 0.8s ease-out forwards;
+      text-align: center;
+    }
+
+    .mission-subtext {
+      font-family: 'Pricedown Bl', 'Pricedown', system-ui, sans-serif;
+      font-size: 1.8rem;
+      margin-top: 15px;
+      color: #ffcc00;
+      opacity: 0;
+      letter-spacing: 1.5px;
+      text-shadow:
+        2px 2px 0 #000,
+        -2px 2px 0 #000,
+        2px -2px 0 #000,
+        -2px -2px 0 #000;
+      animation: fadeInText 1.2s ease-out forwards;
+      animation-delay: 0.8s;
+      text-align: center;
+    }
+
+    .mission-actions {
+      margin-top: 26px;
+      display: flex;
+      gap: 14px;
+    }
+
+    .mission-btn {
+      padding: 8px 20px;
+      border-radius: 999px;
+      border: 2px solid #ffcc00;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffcc00;
+      font-family: system-ui, sans-serif;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(0,0,0,0.7);
+      transition: transform 0.08s ease-out, box-shadow 0.08s ease-out, background 0.1s ease-out;
+    }
+
+    .mission-btn:hover {
+      background: rgba(255, 204, 0, 0.12);
+      box-shadow: 0 0 16px rgba(0,0,0,0.9);
+      transform: translateY(-1px);
+    }
+
+    .mission-btn:active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow: 0 0 8px rgba(0,0,0,0.7);
+    }
+
+    @keyframes fadeInOverlay {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    @keyframes scalePop {
+      0%   { transform: scale(0.6); opacity: 0; }
+      60%  { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes fadeInText {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <!-- Name input overlay -->
+    <div class="name-overlay" id="name-overlay">
+      <div class="name-card">
+        <h2>Enter Your Hero Name</h2>
+        <p>This name will be used in the battle log and UI.</p>
+        <label for="player-name-input">Hero Name</label>
+        <input id="player-name-input" type="text" placeholder="e.g., Tharun the Brave" />
+        <button class="primary" id="start-game-btn">Start Battle</button>
+        <div class="name-small">Leave it empty for a random title.</div>
+      </div>
+    </div>
+
+    <header>
+      <h1><span>Dragon</span> Dice Legends</h1>
+      <p>One hero, one dragon, one minute. Roll fast and earn your legend.</p>
+    </header>
+
+    <div class="top-bar">
+      <div class="stat-pill">
+        <span class="label">⏱ Time Left</span>
+        <span class="value timer-value" id="timer">60s</span>
+      </div>
+      <div class="stat-pill">
+        <span class="label">🔥 Damage</span>
+        <span class="value" id="player-damage">0</span>
+      </div>
+      <div class="stat-pill">
+        <span class="label">🎲 Rolls</span>
+        <span class="value" id="total-rolls">0</span>
+      </div>
+    </div>
+
+    <div class="layout">
+      <!-- LEFT: hero + dragon -->
+      <div class="left-pane">
+        <!-- Hero -->
+        <div class="heroes-row">
+          <div class="hero-card" id="hero-card">
+            <div class="hero-header">
+              <span class="hero-name" id="hero-name-label">Player – Hero</span>
+              <span class="hero-badge">Dice Warrior</span>
+            </div>
+            <div class="hero-stats">
+              <span>Damage: <strong id="hero-dmg">0</strong></span>
+              <span>Rolls: <strong id="hero-rolls">0</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dragon -->
+        <div class="dragons-row">
+          <div class="dragon-card" id="dragon-card">
+            <div class="dragon-header">
+              <span class="dragon-title" id="dragon-name-label">Emberfang</span>
+              <span class="dragon-emoji">🐉</span>
+            </div>
+            <div class="health-bar-wrapper">
+              <div class="health-label-row">
+                <span>Health</span>
+                <span id="dragon-health-text">80 / 80</span>
+              </div>
+              <div class="health-bar">
+                <div class="health-fill" id="dragon-health-fill"></div>
+              </div>
+            </div>
+            <div class="dragon-footer">
+              <span>
+                <span class="dragon-status-dot" id="dragon-status-dot"></span>
+                <span id="dragon-status-text">Waiting for your first attack…</span>
+              </span>
+              <span>Tip: 6 = crit, 1 = miss</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: dice + controls + log -->
+      <div class="right-pane">
+        <section class="dice-card">
+          <div class="dice-header">
+            <span>Battle Dice</span>
+            <span>Mode: 1v1</span>
+          </div>
+
+          <div class="dice-visual">
+            <div class="dice" id="dice">
+              <div class="pip" data-pos="1"></div>
+              <div class="pip" data-pos="2"></div>
+              <div class="pip" data-pos="3"></div>
+              <div class="pip" data-pos="4"></div>
+              <div class="pip" data-pos="5"></div>
+              <div class="pip" data-pos="6"></div>
+              <div class="pip" data-pos="7"></div>
+              <div class="pip" data-pos="8"></div>
+              <div class="pip" data-pos="9"></div>
+            </div>
+          </div>
+
+          <div class="dice-value-label">
+            Current roll: <span id="dice-value">–</span>
+          </div>
+
+          <div class="current-player-pill">
+            Active: <strong id="current-player-label">Player – Hero</strong>
+          </div>
+
+          <div class="controls">
+            <div class="btn-row">
+              <button class="primary" id="roll-btn" disabled>Roll &amp; Attack</button>
+              <button class="secondary" id="restart-btn">Restart</button>
+            </div>
+            <p class="hint-text">
+              Single click = normal hit, double click = x2 power hit.<br>
+              Rolling a <strong>6</strong> = extra x2 crit, rolling a <strong>1</strong> = miss.
+            </p>
+          </div>
+        </section>
+
+        <div class="log-card" id="log"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mission overlay -->
+  <div id="mission-passed-overlay" class="mission-overlay">
+    <div class="mission-text" id="mission-text">MISSION PASSED +</div>
+    <div class="mission-subtext" id="mission-subtext">Respect +</div>
+    <div class="mission-actions">
+      <button class="mission-btn" id="mission-restart-btn">Restart</button>
+      <button class="mission-btn" id="mission-close-btn">Close</button>
+    </div>
+  </div>
+
+  <script>
+    // basic game config
+    const INITIAL_TIME = 60;
+    const MAX_DRAGON_HEALTH = 80;
+
+    let timeLeft = INITIAL_TIME;
+    let timerId = null;
+    let gameOver = false;
+    let clickTimeoutId = null; // single vs double click
+
+    let player = {
+      name: "Player – Hero",
+      damage: 0,
+      rolls: 0,
+    };
+
+    let dragon = {
+      name: "Emberfang",
+      health: MAX_DRAGON_HEALTH,
+    };
+
+    // DOM references
+    const timerEl = document.getElementById("timer");
+    const playerDamageEl = document.getElementById("player-damage");
+    const totalRollsEl = document.getElementById("total-rolls");
+
+    const heroNameLabel = document.getElementById("hero-name-label");
+    const heroDmgEl = document.getElementById("hero-dmg");
+    const heroRollsEl = document.getElementById("hero-rolls");
+
+    const dragonHealthFillEl = document.getElementById("dragon-health-fill");
+    const dragonHealthTextEl = document.getElementById("dragon-health-text");
+    const dragonStatusDot = document.getElementById("dragon-status-dot");
+    const dragonStatusText = document.getElementById("dragon-status-text");
+
+    const diceEl = document.getElementById("dice");
+    const pipPositions = diceEl.querySelectorAll(".pip");
+    const diceValueEl = document.getElementById("dice-value");
+
+    const currentPlayerLabelEl = document.getElementById("current-player-label");
+    const rollBtn = document.getElementById("roll-btn");
+    const restartBtn = document.getElementById("restart-btn");
+    const logEl = document.getElementById("log");
+
+    const nameOverlayEl = document.getElementById("name-overlay");
+    const playerNameInputEl = document.getElementById("player-name-input");
+    const startGameBtn = document.getElementById("start-game-btn");
+
+    const missionOverlayEl = document.getElementById("mission-passed-overlay");
+    const missionRestartBtn = document.getElementById("mission-restart-btn");
+    const missionCloseBtn = document.getElementById("mission-close-btn");
+    const missionTextEl = document.getElementById("mission-text");
+    const missionSubtextEl = document.getElementById("mission-subtext");
+
+    const diceFaces = {
+      1: [5],
+      2: [1, 9],
+      3: [1, 5, 9],
+      4: [1, 3, 7, 9],
+      5: [1, 3, 5, 7, 9],
+      6: [1, 3, 4, 6, 7, 9],
+    };
+
+    function initGame() {
+      timeLeft = INITIAL_TIME;
+      gameOver = false;
+
+      player.damage = 0;
+      player.rolls = 0;
+      dragon.health = MAX_DRAGON_HEALTH;
+
+      missionOverlayEl.style.display = "none";
+
+      updateTimerDisplay();
+      updateStatsDisplay();
+      updateDragonDisplay();
+
+      diceValueEl.textContent = "–";
+      currentPlayerLabelEl.textContent = player.name;
+      heroNameLabel.textContent = player.name;
+
+      rollBtn.disabled = false;
+
+      dragonStatusText.textContent = "Waiting for your first attack…";
+      dragonStatusDot.style.background = "#4caf50";
+      dragonStatusDot.style.boxShadow = "0 0 5px #4caf50";
+
+      logEl.innerHTML = "";
+      logMessage(
+        "System",
+        `Welcome to Dragon Dice Legends. ${player.name} vs ${dragon.name}.`
+      );
+
+      if (timerId) clearInterval(timerId);
+      timerId = null;
+
+      pipPositions.forEach((pip) => pip.classList.add("hidden"));
+    }
+
+    function updateTimerDisplay() {
+      timerEl.textContent = timeLeft + "s";
+    }
+
+    function updateStatsDisplay() {
+      playerDamageEl.textContent = player.damage;
+      totalRollsEl.textContent = player.rolls;
+      heroDmgEl.textContent = player.damage;
+      heroRollsEl.textContent = player.rolls;
+    }
+
+    function updateDragonDisplay() {
+      let pct = Math.max(0, (dragon.health / MAX_DRAGON_HEALTH) * 100);
+      dragonHealthFillEl.style.width = pct + "%";
+      dragonHealthTextEl.textContent = `${dragon.health} / ${MAX_DRAGON_HEALTH}`;
+      dragonHealthFillEl.style.background =
+        pct <= 30
+          ? "linear-gradient(90deg, #d50000, #ff5722)"
+          : pct <= 60
+          ? "linear-gradient(90deg, #ff9800, #ffc107)"
+          : "linear-gradient(90deg, #e53935, #ffb300)";
+    }
+
+    function logMessage(source, text, isCrit = false, isMiss = false) {
+      const entry = document.createElement("div");
+      entry.classList.add("log-entry");
+
+      const timeSpan = document.createElement("span");
+      timeSpan.classList.add("time");
+      timeSpan.textContent = `[${source}]`;
+
+      const textSpan = document.createElement("span");
+      textSpan.classList.add("text");
+      if (isCrit) textSpan.classList.add("crit");
+      if (isMiss) textSpan.classList.add("miss");
+      textSpan.textContent = " " + text;
+
+      entry.appendChild(timeSpan);
+      entry.appendChild(textSpan);
+      logEl.prepend(entry);
+    }
+
+    function startTimer() {
+      if (timerId || gameOver) return;
+
+      timerId = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay();
+        if (timeLeft <= 0) {
+          timeLeft = 0;
+          updateTimerDisplay();
+          endGame(false);
+        }
+      }, 1000);
+    }
+
+    function showDiceFace(value) {
+      pipPositions.forEach((pip) => pip.classList.add("hidden"));
+      const positionsToShow = diceFaces[value];
+      positionsToShow.forEach((pos) => {
+        const pip = diceEl.querySelector(`.pip[data-pos="${pos}"]`);
+        if (pip) pip.classList.remove("hidden");
+      });
+    }
+
+    function animateDiceRoll(callback) {
+      const spins = 10;
+      let count = 0;
+
+      const spinInterval = setInterval(() => {
+        const tempRoll = Math.floor(Math.random() * 6) + 1;
+        showDiceFace(tempRoll);
+        diceValueEl.textContent = tempRoll;
+        count++;
+        if (count >= spins) {
+          clearInterval(spinInterval);
+          const finalRoll = Math.floor(Math.random() * 6) + 1;
+          showDiceFace(finalRoll);
+          diceValueEl.textContent = finalRoll;
+          callback(finalRoll);
+        }
+      }, 40);
+    }
+
+    function handleRoll(clickMultiplier = 1) {
+      if (gameOver) return;
+
+      startTimer();
+      rollBtn.disabled = true;
+
+      animateDiceRoll((roll) => {
+        player.rolls++;
+
+        let damage = roll;
+        let crit = false;
+        let miss = false;
+
+        if (roll === 6) {
+          damage *= 2;
+          crit = true;
+        } else if (roll === 1) {
+          damage = 0;
+          miss = true;
+        }
+
+        damage *= clickMultiplier;
+
+        dragon.health = Math.max(0, dragon.health - damage);
+        player.damage += damage;
+
+        updateStatsDisplay();
+        updateDragonDisplay();
+
+        const powerText = clickMultiplier === 2 && damage > 0 ? " (Power x2)" : "";
+
+        if (crit) {
+          dragonStatusDot.style.background = "#ffeb3b";
+          dragonStatusDot.style.boxShadow = "0 0 5px #ffeb3b";
+          dragonStatusText.textContent = "Critical hit! Massive damage!";
+          logMessage(
+            player.name,
+            `rolled a 6 on ${dragon.name}${powerText} – CRITICAL for ${damage} damage!`,
+            true,
+            false
+          );
+        } else if (miss) {
+          dragonStatusDot.style.background = "#ef5350";
+          dragonStatusDot.style.boxShadow = "0 0 5px #ef5350";
+          dragonStatusText.textContent = "You missed completely.";
+          logMessage(
+            player.name,
+            `rolled a 1 on ${dragon.name} – the attack missed!`,
+            false,
+            true
+          );
+        } else if (damage > 0) {
+          dragonStatusDot.style.background = "#ff9800";
+          dragonStatusDot.style.boxShadow = "0 0 5px #ff9800";
+          dragonStatusText.textContent = `Took ${damage} damage.`;
+          logMessage(
+            player.name,
+            `rolled a ${roll}${powerText} – dealt ${damage} damage to ${dragon.name}.`
+          );
+        } else {
+          logMessage(player.name, `rolled a ${roll}.`);
+        }
+
+        if (dragon.health <= 0) {
+          endGame(true);
+        } else {
+          if (!gameOver && timeLeft > 0) {
+            rollBtn.disabled = false;
+          }
+        }
+      });
+    }
+
+    function endGame(playerWon) {
+      if (gameOver) return;
+      gameOver = true;
+      rollBtn.disabled = true;
+
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+
+      if (playerWon) {
+        dragonStatusText.textContent = "Defeated.";
+        dragonStatusDot.style.background = "#9c27b0";
+        dragonStatusDot.style.boxShadow = "0 0 7px #e1bee7";
+        logMessage(
+          "System",
+          `Victory! ${player.name} defeated ${dragon.name} with ${player.damage} total damage in ${player.rolls} rolls.`,
+          true,
+          false
+        );
+
+        missionTextEl.textContent = "MISSION PASSED! +";
+        missionSubtextEl.textContent = "Respect +";
+      } else {
+        dragonStatusText.textContent = "The dragon survives the timer.";
+        dragonStatusDot.style.background = "#b0bec5";
+        dragonStatusDot.style.boxShadow = "0 0 5px #b0bec5";
+        logMessage(
+          "System",
+          `Time's up! ${player.name}'s final damage: ${player.damage} in ${player.rolls} rolls.`,
+          false,
+          false
+        );
+
+        missionTextEl.textContent = "MISSION FAILED";
+        missionSubtextEl.textContent = "Try Again";
+      }
+
+      missionOverlayEl.style.display = "flex";
+    }
+
+    function startWithName() {
+      let name = playerNameInputEl.value.trim();
+      if (!name) {
+        name = "Unnamed Hero";
+      }
+
+      player.name = name;
+      heroNameLabel.textContent = name;
+      currentPlayerLabelEl.textContent = name;
+
+      nameOverlayEl.style.display = "none";
+      rollBtn.disabled = false;
+
+      initGame();
+    }
+
+    // Click logic: single vs double click
+    rollBtn.addEventListener("click", () => {
+      if (gameOver || rollBtn.disabled) return;
+      if (clickTimeoutId) return;
+
+      clickTimeoutId = setTimeout(() => {
+        clickTimeoutId = null;
+        handleRoll(1);
+      }, 220);
+    });
+
+    rollBtn.addEventListener("dblclick", () => {
+      if (gameOver || rollBtn.disabled) return;
+      if (clickTimeoutId) {
+        clearTimeout(clickTimeoutId);
+        clickTimeoutId = null;
+      }
+      handleRoll(2);
+    });
+
+    restartBtn.addEventListener("click", initGame);
+    startGameBtn.addEventListener("click", startWithName);
+
+    missionRestartBtn.addEventListener("click", () => {
+      missionOverlayEl.style.display = "none";
+      initGame();
+    });
+
+    missionCloseBtn.addEventListener("click", () => {
+      missionOverlayEl.style.display = "none";
+    });
+
+    playerNameInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        startWithName();
+      }
+    });
+  </script>
+</body>
+</html>

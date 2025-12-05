@@ -1,0 +1,132 @@
+:root {
+    --dark-red: #8B0000;
+    --fire-orange: #FF4500;
+    --dark-grey: #1a1a1a;
+    --light-grey: #cccccc;
+}
+
+body {
+    /* Background Image setup */
+    background-image: url('YOUR_DARK_DRAGON_FIGHT_BACKGROUND_URL.jpg'); 
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed; /* Keeps background fixed when scrolling */
+    
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: var(--light-grey);
+    margin: 0;
+    padding: 20px;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Fallback for background image */
+body::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.7); /* Dark overlay for better text readability */
+    z-index: -1;
+}
+
+.game-container {
+    background-color: rgba(0, 0, 0, 0.85); /* Semi-transparent dark container */
+    padding: 30px 40px;
+    border-radius: 15px;
+    box-shadow: 0 0 20px rgba(255, 69, 0, 0.5); /* Fiery glow effect */
+    text-align: center;
+    max-width: 800px;
+    width: 100%;
+    border: 2px solid var(--fire-orange);
+}
+
+h1 {
+    color: var(--fire-orange);
+    text-shadow: 0 0 10px var(--dark-red);
+    margin-bottom: 20px;
+    font-size: 2.5em;
+}
+
+h2 {
+    color: var(--light-grey);
+    border-bottom: 2px solid var(--dark-red);
+    padding-bottom: 10px;
+}
+
+.charizard-image {
+    max-width: 150px;
+    height: auto;
+    margin-bottom: 20px;
+    filter: drop-shadow(0 0 10px var(--fire-orange)); /* Charizard Fire effect */
+}
+
+.controls-area {
+    display: flex;
+    justify-content: space-around;
+    gap: 30px;
+    margin-top: 30px;
+}
+
+.dice-section, .timer-section {
+    flex: 1;
+    background-color: var(--dark-grey);
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 8px var(--dark-red);
+}
+
+/* Dice Styling */
+#dice-result {
+    font-size: 2em;
+    font-weight: bold;
+    color: var(--fire-orange);
+    margin: 15px 0;
+}
+
+/* Timer Styling */
+#timer-display {
+    font-size: 3em;
+    font-weight: bold;
+    color: var(--dark-red);
+    margin: 10px 0;
+    letter-spacing: 2px;
+}
+
+#timer-input {
+    width: 80px;
+    padding: 8px;
+    margin: 10px auto;
+    border: none;
+    border-radius: 5px;
+    text-align: center;
+    background-color: #333;
+    color: var(--light-grey);
+    border: 1px solid var(--fire-orange);
+}
+
+/* Button Styling */
+button {
+    background-color: var(--fire-orange);
+    color: var(--dark-grey);
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.3s, transform 0.1s;
+    margin-top: 10px;
+}
+
+button:hover {
+    background-color: #FF8C00; /* Darker orange on hover */
+    transform: translateY(-2px);
+}
+
+button:active {
+    transform: translateY(0);
+}
